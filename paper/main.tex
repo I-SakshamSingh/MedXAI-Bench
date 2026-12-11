@@ -1,0 +1,104 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\title{Do Medical Image Explanations Degrade Before Predictions?\\Benchmarking Saliency Consistency Under Corruptions and Shift}
+
+\author{
+\IEEEauthorblockN{TODO: Author Names}
+\IEEEauthorblockA{TODO: Affiliation \\ Email: TODO}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Post-hoc explainability methods such as Grad-CAM, Grad-CAM++, SHAP, and Integrated Gradients are widely used to inspect medical image classifiers, yet their stability under imaging corruptions and distribution shift remains poorly characterized. We present \texttt{xai-medimg}, a reproducible benchmark evaluating whether saliency explanations remain consistent under five severity levels of synthetic corruptions (Gaussian, speckle, and Poisson noise; JPEG compression; Gaussian blur; contrast/brightness shift; and color/stain shift) as well as external shift sets, and whether explanation degradation precedes prediction flips. Tables and figures in this manuscript are populated automatically from real experiment outputs in \texttt{outputs/}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Explainable AI, Medical Image Classification, Saliency Robustness, Grad-CAM, SHAP, Distribution Shift
+\end{IEEEkeywords}
+
+\section{Introduction}
+Clinical deployment of deep neural networks demands both predictive accuracy under real-world acquisition noise and stable, faithful explanations. However, small imaging corruptions—compression artifacts, scanner gain shifts, motion blur, or acquisition noise—can alter feature attributions even when class predictions appear unchanged. This work investigates two core questions: (1) do gradient- and perturbation-based explanations stay consistent under increasing corruption severity and external domain shift, and (2) does explanation consistency degrade before classification accuracy or prediction stability?
+
+\section{Related Work}
+Gradient-based localization methods including Grad-CAM~\cite{selvaraju2017gradcam} and Grad-CAM++~\cite{chattopadhay2018gradcampp}, axiomatic Integrated Gradients~\cite{sundararajan2017ig}, and Shapley additive explanations (SHAP)~\cite{lundberg2017shap} are standard interpretability tools. Prior sanity checks demonstrated that some saliency methods are insensitive to model randomization~\cite{adebayo2018sanity}, motivating both faithfulness tests and robustness benchmarking akin to common corruption suites~\cite{hendrycks2019robustness}.
+
+\section{Datasets and Models}
+Our pipeline supports three clinical medical imaging benchmarks with leakage-free splitting:
+\begin{itemize}
+  \item \textbf{HAM10000}~\cite{tschandl2018ham10000}: 10,015 dermatoscopic images split strictly by \texttt{lesion\_id} (70/15/15), paired with external shift evaluation on PH2~\cite{mendonca2013ph2} or non-overlapping ISIC 2019 subsets.
+  \item \textbf{NIH ChestX-ray14}~\cite{wang2017chestx}: chest radiographs split strictly by \texttt{Patient ID} (using official \texttt{train\_val\_list.txt} and \texttt{test\_list.txt} where available), with optional external shift evaluation on Kermany~\cite{kermany2018identifying}. Labels are text-mined and noisy; conclusions pertain to explanation consistency rather than clinical accuracy.
+  \item \textbf{APTOS 2019}~\cite{aptos2019blindness}: fundus images deduplicated via perceptual hashing (\texttt{imagehash.phash}) prior to stratified splitting due to missing patient identifiers.
+\end{itemize}
+For fast verification and CI testing, we additionally use MedMNIST v2~\cite{yang2023medmnist} (\texttt{DermaMNIST}, \texttt{PneumoniaMNIST}, \texttt{RetinaMNIST}). Note that MedMNIST runs verify pipeline execution only and are not reported as clinical findings.
+
+We evaluate three backbones via a YAML-configured \texttt{timm} factory: \textbf{ResNet-50}, \textbf{DenseNet-121}, and \textbf{ViT-Small} (\texttt{vit\_small\_patch16\_224}, using spatial token reshaping for CAM methods). Models are trained with class-weighted cross-entropy, AdamW, cosine scheduling, mixed precision, and early stopping on validation AUROC.
+
+\section{Perturbation Protocol}
+We implement seven deterministic corruptions across severity levels $s \in \{1, 2, 3, 4, 5\}$ defined in \texttt{configs/robustness.yaml}: Gaussian noise, speckle noise, Poisson shot noise, JPEG compression, isotropic Gaussian blur, contrast/brightness reduction, and HSV/channel-gain color/stain shift. All perturbations operate deterministically given a fixed seed and are excluded from standard training (reserved strictly for the robust-training ablation).
+
+\section{Explanation Metrics}
+For each clean image $x$ and perturbed counterpart $\tilde{x}$, we compute normalized saliency maps $E(x), E(\tilde{x}) \in [0, 1]^{H \times W}$ for the clean predicted class and evaluate:
+\begin{itemize}
+  \item \textbf{Explanation Consistency}: Structural Similarity Index (SSIM), Spearman rank correlation ($\rho$), top-$k$ pixel Intersection-over-Union (IoU, default $k=0.10$), and cosine similarity, aggregated with bootstrap 95\% confidence intervals.
+  \item \textbf{Prediction Stability}: prediction flip rate and confidence change, alongside AUROC, balanced accuracy, F1, and Expected Calibration Error (ECE).
+  \item \textbf{Faithfulness}: Deletion AUC (lower is better), Insertion AUC (higher is better), and a model-randomization sanity check~\cite{adebayo2018sanity}.
+\end{itemize}
+
+\section{Results}
+All tables and figures below are generated directly from files in \texttt{outputs/} via \texttt{scripts/generate\_paper\_assets.py}. When executed with \texttt{--fast}, numbers reflect MedMNIST pipeline-verification runs; replace with full GPU runs on HAM10000, NIH ChestX-ray14, and APTOS 2019 before submission.
+
+\input{tables/table_baselines.tex}
+\input{tables/table_consistency.tex}
+\input{tables/table_faithfulness.tex}
+\input{tables/table_ablations.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/02_performance_vs_severity.png}
+\caption{Model AUROC and prediction flip rate across perturbation severity levels.}
+\label{fig:perf_severity}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/03_consistency_vs_severity.png}
+\caption{Explanation consistency (SSIM and top-$k$ IoU) across severity levels with 95\% bootstrap confidence intervals.}
+\label{fig:cons_severity}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/03_explanation_vs_prediction_degradation.png}
+\caption{Comparison of explanation consistency degradation against prediction retention ($1 - \text{flip rate}$).}
+\label{fig:exp_vs_pred}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/04_faithfulness_comparison.png}
+\caption{Deletion and Insertion AUC comparison across explainers.}
+\label{fig:faithfulness}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/05_ablations.png}
+\caption{Ablation results across target layers, top-$k$ thresholds, backbones, explainers, and robust training.}
+\label{fig:ablations}
+\end{figure}
+
+\section{Limitations}
+First, clinical dataset runs require manual dataset acquisition (Kaggle/Dataverse terms) and GPU compute; current verification results reflect MedMNIST v2 (\texttt{--fast}). Second, NIH ChestX-ray14 uses text-mined labels with documented label noise, and APTOS 2019 lacks explicit patient IDs, requiring perceptual-hash deduplication. Third, fast-mode SHAP uses reduced background/permutation budgets for CPU tractability. This software is a research prototype and is not intended for clinical use.
+
+\section{Conclusion}
+We presented \texttt{xai-medimg}, a modular benchmark and interactive inspection tool for evaluating explanation consistency and faithfulness under medical imaging corruptions and distribution shift.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,63 @@
+seed: 42
+severities: [1, 2, 3, 4, 5]
+
+perturbations:
+  gaussian_noise:
+    description: "Additive zero-mean Gaussian noise (sigma in [0, 1] pixel scale)"
+    sigmas: [0.02, 0.05, 0.10, 0.18, 0.28]
+  speckle_noise:
+    description: "Multiplicative speckle noise x + x * N(0, sigma)"
+    sigmas: [0.04, 0.10, 0.18, 0.28, 0.40]
+  poisson_noise:
+    description: "Shot noise scaled by photon count peak"
+    peaks: [120.0, 60.0, 30.0, 15.0, 7.0]
+  jpeg_compression:
+    description: "JPEG re-encoding at decreasing quality factors"
+    qualities: [85, 65, 45, 25, 12]
+  gaussian_blur:
+    description: "Isotropic Gaussian blur (sigma in pixels)"
+    sigmas: [0.6, 1.2, 2.0, 3.0, 4.5]
+  contrast_brightness:
+    description: "Contrast and brightness shift"
+    contrast_factors: [0.85, 0.70, 0.55, 0.40, 0.28]
+    brightness_deltas: [0.04, 0.08, 0.14, 0.20, 0.28]
+  color_stain_shift:
+    description: "Channel-wise color/stain jitter simulating scanner/lighting shift"
+    hue_shifts: [0.03, 0.06, 0.10, 0.15, 0.22]
+    saturation_scales: [1.15, 1.30, 1.50, 1.75, 2.05]
+    channel_gain_std: [0.05, 0.10, 0.16, 0.22, 0.30]
+
+explainers:
+  - gradcam
+  - gradcam_pp
+  - shap
+  - integrated_gradients
+  - random
+
+shap:
+  background_samples: 8
+  fast_background_samples: 2
+  nsamples: 16
+  fast_nsamples: 4
+
+integrated_gradients:
+  n_steps: 24
+  fast_n_steps: 4
+
+metrics:
+  top_k_fractions: [0.05, 0.10, 0.20]
+  default_top_k: 0.10
+  bootstrap_resamples: 500
+  fast_bootstrap_resamples: 100
+  confidence_level: 0.95
+  faithfulness_steps: 10
+  fast_faithfulness_steps: 4
+
+paths:
+  outputs_dir: outputs
+  checkpoints_dir: outputs/checkpoints
+  metrics_dir: outputs/metrics
+  figures_dir: outputs/figures
+  paper_dir: paper
+  paper_figures_dir: paper/figures
+  paper_tables_dir: paper/tables

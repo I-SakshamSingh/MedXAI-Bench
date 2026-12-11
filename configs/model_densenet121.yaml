@@ -1,0 +1,22 @@
+name: densenet121
+display_name: "DenseNet-121"
+timm_name: densenet121
+pretrained: true
+target_layer: features.denseblock4
+alt_target_layers:
+  - features.denseblock3
+  - features.denseblock4
+training:
+  epochs: 20
+  fast_epochs: 2
+  batch_size: 32
+  fast_batch_size: 32
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  optimizer: adamw
+  scheduler: cosine
+  early_stopping_patience: 5
+  mixed_precision: true
+  num_workers: 0
+  seed: 42
+  checkpoint_dir: outputs/checkpoints

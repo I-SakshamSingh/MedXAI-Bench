@@ -1,0 +1,33 @@
+name: nih
+display_name: "NIH ChestX-ray14"
+modality: chest_xray
+data_dir: data/raw/nih
+metadata_file: data/raw/nih/Data_Entry_2017.csv
+train_val_list: data/raw/nih/train_val_list.txt
+test_list: data/raw/nih/test_list.txt
+image_dirs:
+  - data/raw/nih/images
+  - data/raw/nih/sample/images
+split_file: data/splits/nih_splits.csv
+group_col: Patient ID
+id_col: Image Index
+label_col: Finding Labels
+task: binary  # chosen finding vs No Finding
+target_finding: Effusion  # Effusion | Pneumonia | Cardiomegaly | Infiltration | etc.
+negative_label: "No Finding"
+class_names_binary:
+  - no_finding
+  - target_finding
+image_size: 224
+in_channels: 3  # grayscale converted to 3 channels
+max_samples: 20000  # configurable subset for Colab/Kaggle GPUs; null for full ~112k
+val_ratio_from_trainval: 0.15
+seed: 42
+notes: "Labels in NIH ChestX-ray14 are text-mined and noisy; results measure explanation consistency rather than clinical accuracy."
+external_shift:
+  name: kermany
+  data_dir: data/raw/kermany
+  test_dir: data/raw/kermany/test
+  label_mapping:
+    NORMAL: 0
+    PNEUMONIA: 1

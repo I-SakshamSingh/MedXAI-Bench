@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\caption{Ablation Study Summary Across Target Layers, Top-$k$, Models, and Robust Training (Generated from \texttt{05\_ablations.csv}).}
+\label{tab:ablations}
+\begin{tabular}{llcc}
+\toprule
+Ablation & Variant & SSIM $\uparrow$ & Top-$k$ IoU $\uparrow$ \\
+\midrule
+layer\_and\_topk & layer=layer3|k=0.05 & 0.283 & 0.054 \\
+layer\_and\_topk & layer=layer3|k=0.1 & 0.283 & 0.080 \\
+layer\_and\_topk & layer=layer3|k=0.2 & 0.283 & 0.148 \\
+layer\_and\_topk & layer=layer4|k=0.05 & 0.407 & 0.104 \\
+layer\_and\_topk & layer=layer4|k=0.1 & 0.407 & 0.164 \\
+layer\_and\_topk & layer=layer4|k=0.2 & 0.407 & 0.224 \\
+model\_architecture & model=densenet121 & 0.492 & 0.246 \\
+model\_architecture & model=resnet50 & 0.398 & 0.197 \\
+model\_architecture & model=vit\_small & 0.394 & 0.214 \\
+explainer\_method & explainer=gradcam & 0.526 & 0.275 \\
+explainer\_method & explainer=gradcam\_pp & 0.620 & 0.284 \\
+explainer\_method & explainer=integrated\_gradients & 0.467 & 0.203 \\
+explainer\_method & explainer=random & 0.006 & 0.053 \\
+explainer\_method & explainer=shap & 0.521 & 0.280 \\
+training\_regime & standard\_training & 0.353 & 0.104 \\
+training\_regime & robust\_training & 0.347 & 0.094 \\
+\bottomrule
+\end{tabular}
+\end{table}

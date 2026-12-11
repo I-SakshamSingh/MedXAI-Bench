@@ -1,0 +1,25 @@
+name: vit_small
+display_name: "ViT-Small (Patch16-224)"
+timm_name: vit_small_patch16_224
+pretrained: true
+target_layer: blocks[-1].norm1
+alt_target_layers:
+  - blocks[-2].norm1
+  - blocks[-1].norm1
+vit_reshape:
+  grid_size: 14
+  drop_cls_token: true
+training:
+  epochs: 20
+  fast_epochs: 2
+  batch_size: 32
+  fast_batch_size: 32
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  optimizer: adamw
+  scheduler: cosine
+  early_stopping_patience: 5
+  mixed_precision: true
+  num_workers: 0
+  seed: 42
+  checkpoint_dir: outputs/checkpoints

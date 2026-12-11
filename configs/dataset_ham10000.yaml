@@ -1,0 +1,53 @@
+name: ham10000
+display_name: "HAM10000 (Dermatology)"
+modality: dermoscopy
+data_dir: data/raw/ham10000
+metadata_file: data/raw/ham10000/HAM10000_metadata.csv
+image_dirs:
+  - data/raw/ham10000/HAM10000_images_part_1
+  - data/raw/ham10000/HAM10000_images_part_2
+  - data/raw/ham10000/images
+split_file: data/splits/ham10000_splits.csv
+group_col: lesion_id
+id_col: image_id
+label_col: dx
+task: binary  # binary (mel vs rest) | multiclass (7-class)
+positive_class: mel
+class_names_binary:
+  - other
+  - melanoma
+class_names_multiclass:
+  - akiec
+  - bcc
+  - bkl
+  - df
+  - mel
+  - nv
+  - vasc
+label_map_multiclass:
+  akiec: 0
+  bcc: 1
+  bkl: 2
+  df: 3
+  mel: 4
+  nv: 5
+  vasc: 6
+image_size: 224
+in_channels: 3
+split_ratios:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+seed: 42
+external_shift:
+  name: ph2
+  alt_name: isic2019_non_ham
+  data_dir: data/raw/ph2
+  metadata_file: data/raw/ph2/ph2_metadata.csv
+  isic2019_dir: data/raw/isic2019
+  isic2019_metadata: data/raw/isic2019/ISIC_2019_Training_GroundTruth.csv
+  ham_overlap_exclusion_file: data/splits/isic2019_excluded_ham_ids.csv
+  label_mapping:
+    melanoma: 1
+    atypical_nevus: 0
+    common_nevus: 0

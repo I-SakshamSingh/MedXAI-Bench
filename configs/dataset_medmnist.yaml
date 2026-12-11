@@ -1,0 +1,49 @@
+name: medmnist
+display_name: "MedMNIST v2 (Fast / CI Verification)"
+modality: multi
+data_dir: data/raw/medmnist
+split_dir: data/splits
+image_size: 224  # resized to 224x224 from native 64x64 or 128x128
+download_size: 64  # 64 or 128
+in_channels: 3
+seed: 42
+subsets:
+  dermamnist:
+    medmnist_flag: dermamnist
+    modality: dermoscopy
+    task: binary  # binary (melanoma class 4 vs rest) or multiclass (7-class)
+    positive_class: 4  # Melanoma in DermaMNIST
+    class_names_binary:
+      - other
+      - melanoma
+    class_names_multiclass:
+      - akiec
+      - bcc
+      - bkl
+      - df
+      - mel
+      - nv
+      - vasc
+  pneumoniamnist:
+    medmnist_flag: pneumoniamnist
+    modality: chest_xray
+    task: binary
+    positive_class: 1
+    class_names_binary:
+      - normal
+      - pneumonia
+  retinamnist:
+    medmnist_flag: retinamnist
+    modality: fundus_retina
+    task: binary  # referable DR (grade >= 2) vs < 2
+    referable_threshold: 2
+    class_names_binary:
+      - non_referable_dr
+      - referable_dr
+    class_names_multiclass:
+      - grade_0
+      - grade_1
+      - grade_2
+      - grade_3
+      - grade_4
+notes: "MedMNIST v2 is used solely for unit tests, CI, --fast verification, and default demo checkpoints—not as main paper clinical findings."

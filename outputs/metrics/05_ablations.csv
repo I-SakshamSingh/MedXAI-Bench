@@ -1,0 +1,17 @@
+ablation_type,dataset,model,variant,ssim,topk_iou,clean_auroc,perturbed_auroc,is_verification_only
+layer_and_topk,dermamnist,resnet50,layer=layer3|k=0.05,0.28293454945346136,0.05420883787697638,,,True
+layer_and_topk,dermamnist,resnet50,layer=layer3|k=0.1,0.28293454945346136,0.07973380033467538,,,True
+layer_and_topk,dermamnist,resnet50,layer=layer3|k=0.2,0.28293454945346136,0.14846396868204734,,,True
+layer_and_topk,dermamnist,resnet50,layer=layer4|k=0.05,0.4065925498546424,0.10398658474666984,,,True
+layer_and_topk,dermamnist,resnet50,layer=layer4|k=0.1,0.4065925498546424,0.1644677416622096,,,True
+layer_and_topk,dermamnist,resnet50,layer=layer4|k=0.2,0.4065925498546424,0.22368103749866283,,,True
+model_architecture,all,densenet121,model=densenet121,0.4918091696800354,0.24552878949169418,,,True
+model_architecture,all,resnet50,model=resnet50,0.3978564384290524,0.19741058423770388,,,True
+model_architecture,all,vit_small,model=vit_small,0.3944148334420816,0.21391781119652245,,,True
+explainer_method,all,all,explainer=gradcam,0.5262500555586644,0.2746314320145918,,,True
+explainer_method,all,all,explainer=gradcam_pp,0.6199717335414139,0.28416660929386356,,,True
+explainer_method,all,all,explainer=integrated_gradients,0.4673960993959257,0.20257828676282488,,,True
+explainer_method,all,all,explainer=random,0.005868813891010037,0.05304309393458376,,,True
+explainer_method,all,all,explainer=shap,0.5206473668649347,0.28034255287067017,,,True
+training_regime,dermamnist,resnet50,standard_training,0.35312934371282284,0.1036794349773444,1.0,0.8,True
+training_regime,dermamnist,resnet50,robust_training,0.34687991633132637,0.09415483266727737,1.0,0.8,True

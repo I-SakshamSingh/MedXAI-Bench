@@ -1,0 +1,22 @@
+name: resnet50
+display_name: "ResNet-50"
+timm_name: resnet50
+pretrained: true
+target_layer: layer4
+alt_target_layers:
+  - layer3
+  - layer4
+training:
+  epochs: 20
+  fast_epochs: 2
+  batch_size: 32
+  fast_batch_size: 32
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  optimizer: adamw
+  scheduler: cosine
+  early_stopping_patience: 5
+  mixed_precision: true
+  num_workers: 0
+  seed: 42
+  checkpoint_dir: outputs/checkpoints

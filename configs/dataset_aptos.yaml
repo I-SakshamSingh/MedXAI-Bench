@@ -1,0 +1,31 @@
+name: aptos
+display_name: "APTOS 2019 Blindness Detection"
+modality: fundus_retina
+data_dir: data/raw/aptos
+metadata_file: data/raw/aptos/train.csv
+image_dirs:
+  - data/raw/aptos/train_images
+split_file: data/splits/aptos_splits.csv
+id_col: id_code
+label_col: diagnosis
+task: binary  # binary (referable DR: grade >= 2 vs < 2) | multiclass (5-class 0-4)
+referable_threshold: 2
+class_names_binary:
+  - non_referable_dr
+  - referable_dr
+class_names_multiclass:
+  - no_dr
+  - mild
+  - moderate
+  - severe
+  - proliferative_dr
+image_size: 224
+in_channels: 3
+deduplicate_phash: true
+phash_threshold: 4  # Hamming distance <= 4 considered near-duplicate/same patient eye
+split_ratios:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+seed: 42
+notes: "APTOS 2019 does not provide patient IDs; perceptual hashing (imagehash.phash) is used to cluster and deduplicate before splitting."

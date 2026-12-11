@@ -1,0 +1,11 @@
+.venv
+__pycache__
+*.pyc
+.git
+.pytest_cache
+.ruff_cache
+app/frontend/node_modules
+app/frontend/dist
+data/raw
+mlruns
+wandb

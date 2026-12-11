@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Baseline Classification Performance (Generated from \texttt{01\_baseline\_training.csv}).}
+\label{tab:baselines}
+\begin{tabular}{llcccc}
+\toprule
+Dataset & Model & AUROC & Bal. Acc & F1 & ECE \\
+\midrule
+dermamnist & resnet50 & 0.775 & 0.569 & 0.317 & 0.241 \\
+dermamnist & densenet121 & 0.533 & 0.487 & 0.000 & 0.115 \\
+dermamnist & vit\_small & 0.719 & 0.537 & 0.302 & 0.724 \\
+pneumoniamnist & resnet50 & 0.530 & 0.495 & 0.733 & 0.061 \\
+pneumoniamnist & densenet121 & 0.820 & 0.517 & 0.747 & 0.181 \\
+pneumoniamnist & vit\_small & 0.915 & 0.544 & 0.161 & 0.399 \\
+retinamnist & resnet50 & 0.641 & 0.514 & 0.120 & 0.030 \\
+retinamnist & densenet121 & 0.773 & 0.672 & 0.559 & 0.090 \\
+retinamnist & vit\_small & 0.832 & 0.544 & 0.163 & 0.267 \\
+\bottomrule
+\end{tabular}
+\end{table}

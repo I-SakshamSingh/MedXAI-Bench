@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\caption{Mean Explanation Consistency and Prediction Flip Rate Across All Corruptions (Generated from \texttt{03\_explanation\_consistency.csv}).}
+\label{tab:consistency}
+\begin{tabular}{lccccc}
+\toprule
+Explainer & SSIM $\uparrow$ & Spearman $\uparrow$ & Top-$k$ IoU $\uparrow$ & Cosine $\uparrow$ & Flip Rate $\downarrow$ \\
+\midrule
+gradcam & 0.526 & 0.508 & 0.275 & 0.772 & 0.156 \\
+gradcam\_pp & 0.620 & 0.543 & 0.284 & 0.766 & 0.156 \\
+integrated\_gradients & 0.467 & 0.368 & 0.203 & 0.637 & 0.156 \\
+random & 0.006 & 0.000 & 0.053 & 0.750 & 0.156 \\
+shap & 0.521 & 0.590 & 0.280 & 0.670 & 0.156 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Raw and processed datasets (never commit raw medical data)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+*.nii
+*.nii.gz
+*.dcm
+*.zip
+*.tar.gz
+
+# Model checkpoints and tracking logs
+outputs/checkpoints/*.pt
+outputs/checkpoints/*.pth
+outputs/checkpoints/*.ckpt
+mlruns/
+wandb/
+
+# Node / Frontend
+app/frontend/node_modules/
+app/frontend/dist/
+app/frontend/.next/
+
+# OS & Editor
+.DS_Store
+.env
+*.swp
+.idea/
+.vscode/

@@ -1,0 +1,178 @@
+[
+  {
+    "ablation_type": "layer_and_topk",
+    "dataset": "dermamnist",
+    "model": "resnet50",
+    "variant": "layer=layer3|k=0.05",
+    "ssim": 0.28293454945346136,
+    "topk_iou": 0.05420883787697638,
+    "clean_auroc": NaN,
+    "perturbed_auroc": NaN,
+    "is_verification_only": true
+  },
+  {
+    "ablation_type": "layer_and_topk",
+    "dataset": "dermamnist",
+    "model": "resnet50",
+    "variant": "layer=layer3|k=0.1",
+    "ssim": 0.28293454945346136,
+    "topk_iou": 0.07973380033467538,
+    "clean_auroc": NaN,
+    "perturbed_auroc": NaN,
+    "is_verification_only": true
+  },
+  {
+    "ablation_type": "layer_and_topk",
+    "dataset": "dermamnist",
+    "model": "resnet50",
+    "variant": "layer=layer3|k=0.2",
+    "ssim": 0.28293454945346136,
+    "topk_iou": 0.14846396868204734,
+    "clean_auroc": NaN,
+    "perturbed_auroc": NaN,
+    "is_verification_only": true
+  },
+  {
+    "ablation_type": "layer_and_topk",
+    "dataset": "dermamnist",
+    "model": "resnet50",
+    "variant": "layer=layer4|k=0.05",
+    "ssim": 0.4065925498546424,
+    "topk_iou": 0.10398658474666984,
+    "clean_auroc": NaN,
+    "perturbed_auroc": NaN,
+    "is_verification_only": true
+  },
+  {
+    "ablation_type": "layer_and_topk",
+    "dataset": "dermamnist",
+    "model": "resnet50",
+    "variant": "layer=layer4|k=0.1",
+    "ssim": 0.4065925498546424,
+    "topk_iou": 0.1644677416622096,
+    "clean_auroc": NaN,
+    "perturbed_auroc": NaN,
+    "is_verification_only": true
+  },
+  {
+    "ablation_type": "layer_and_topk",
+    "dataset": "dermamnist",
+    "model": "resnet50",
+    "variant": "layer=layer4|k=0.2",
+    "ssim": 0.4065925498546424,
+    "topk_iou": 0.22368103749866283,
+    "clean_auroc": NaN,
+    "perturbed_auroc": NaN,
+    "is_verification_only": true
+  },
+  {
+    "ablation_type": "model_architecture",
+    "dataset": "all",
+    "model": "densenet121",
+    "variant": "model=densenet121",
+    "ssim": 0.4918091696800354,
+    "topk_iou": 0.24552878949169418,
+    "clean_auroc": NaN,
+    "perturbed_auroc": NaN,
+    "is_verification_only": true
+  },
+  {
+    "ablation_type": "model_architecture",
+    "dataset": "all",
+    "model": "resnet50",
+    "variant": "model=resnet50",
+    "ssim": 0.3978564384290524,
+    "topk_iou": 0.19741058423770388,
+    "clean_auroc": NaN,
+    "perturbed_auroc": NaN,
+    "is_verification_only": true
+  },
+  {
+    "ablation_type": "model_architecture",
+    "dataset": "all",
+    "model": "vit_small",
+    "variant": "model=vit_small",
+    "ssim": 0.3944148334420816,
+    "topk_iou": 0.21391781119652245,
+    "clean_auroc": NaN,
+    "perturbed_auroc": NaN,
+    "is_verification_only": true
+  },
+  {
+    "ablation_type": "explainer_method",
+    "dataset": "all",
+    "model": "all",
+    "variant": "explainer=gradcam",
+    "ssim": 0.5262500555586644,
+    "topk_iou": 0.2746314320145918,
+    "clean_auroc": NaN,
+    "perturbed_auroc": NaN,
+    "is_verification_only": true
+  },
+  {
+    "ablation_type": "explainer_method",
+    "dataset": "all",
+    "model": "all",
+    "variant": "explainer=gradcam_pp",
+    "ssim": 0.6199717335414139,
+    "topk_iou": 0.28416660929386356,
+    "clean_auroc": NaN,
+    "perturbed_auroc": NaN,
+    "is_verification_only": true
+  },
+  {
+    "ablation_type": "explainer_method",
+    "dataset": "all",
+    "model": "all",
+    "variant": "explainer=integrated_gradients",
+    "ssim": 0.4673960993959257,
+    "topk_iou": 0.20257828676282488,
+    "clean_auroc": NaN,
+    "perturbed_auroc": NaN,
+    "is_verification_only": true
+  },
+  {
+    "ablation_type": "explainer_method",
+    "dataset": "all",
+    "model": "all",
+    "variant": "explainer=random",
+    "ssim": 0.005868813891010037,
+    "topk_iou": 0.05304309393458376,
+    "clean_auroc": NaN,
+    "perturbed_auroc": NaN,
+    "is_verification_only": true
+  },
+  {
+    "ablation_type": "explainer_method",
+    "dataset": "all",
+    "model": "all",
+    "variant": "explainer=shap",
+    "ssim": 0.5206473668649347,
+    "topk_iou": 0.28034255287067017,
+    "clean_auroc": NaN,
+    "perturbed_auroc": NaN,
+    "is_verification_only": true
+  },
+  {
+    "ablation_type": "training_regime",
+    "dataset": "dermamnist",
+    "model": "resnet50",
+    "variant": "standard_training",
+    "ssim": 0.35312934371282284,
+    "topk_iou": 0.1036794349773444,
+    "clean_auroc": 1.0,
+    "perturbed_auroc": 0.8,
+    "is_verification_only": true
+  },
+  {
+    "ablation_type": "training_regime",
+    "dataset": "dermamnist",
+    "model": "resnet50",
+    "variant": "robust_training",
+    "ssim": 0.34687991633132637,
+    "topk_iou": 0.09415483266727737,
+    "clean_auroc": 1.0,
+    "perturbed_auroc": 0.8,
+    "is_verification_only": true
+  }
+]
