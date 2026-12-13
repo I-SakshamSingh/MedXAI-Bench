@@ -113,13 +113,44 @@ make paper
 | `retinamnist` | `vit_small` | 0.832 | 0.544 | 0.163 | 0.267 |
 
 ### 2. Explanation Consistency & Faithfulness Summary (`03_explanation_consistency.csv`, `04_faithfulness_tests.csv`)
-| Explainer | Mean SSIM ↑ | Mean Spearman ↑ | Mean Top-k IoU ↑ | Mean Cosine ↑ | Del. AUC ↓ | Ins. AUC ↑ |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `gradcam_pp` | 0.620 | 0.543 | 0.284 | 0.766 | 0.629 | 0.644 |
-| `gradcam` | 0.526 | 0.508 | 0.275 | 0.772 | 0.605 | 0.648 |
-| `shap` | 0.521 | 0.590 | 0.280 | 0.670 | 0.552 | 0.565 |
-| `integrated_gradients` | 0.467 | 0.368 | 0.203 | 0.637 | 0.548 | 0.555 |
-| `random` | 0.006 | 0.000 | 0.053 | 0.750 | 0.547 | 0.550 |
+| Explainer | Mean SSIM ↑ | Mean Spearman ↑ | Mean Top-k IoU ↑ | Mean Cosine ↑ | Del. AUC ↓ | Ins. AUC ↑ | $\Delta_g$ ↑ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `gradcam_pp` | 0.620 | 0.543 | 0.284 | 0.766 | 0.629 | 0.644 | 0.015 |
+| `gradcam` | 0.526 | 0.508 | 0.275 | 0.772 | 0.605 | 0.648 | 0.043 |
+| `shap` | 0.521 | 0.590 | 0.280 | 0.670 | 0.552 | 0.565 | 0.013 |
+| `integrated_gradients` | 0.467 | 0.368 | 0.203 | 0.637 | 0.548 | 0.555 | 0.007 |
+| `random` | 0.006 | 0.000 | 0.053 | 0.750 | 0.547 | 0.550 | 0.003 |
+
+---
+
+## Technical Requirements & Protocol Specification
+
+Aligned with the MedXAI-Bench paper (*"MedXAI-Bench: Benchmarking the Robustness of Post-Hoc Explanations for Medical Image Classification under Image Corruption"*):
+
+### Functional Requirements
+1. **Leakage-free splits**: Strict group splitting by `lesion_id` (HAM10000), `Patient ID` (NIH ChestX-ray14), and perceptual-hash deduplication (`imagehash.phash`, Hamming distance ≤ 4 on APTOS 2019), plus external shift sets (PH2 / non-HAM10000 ISIC 2019, Kermany).
+2. **Deterministic perturbations at severities 1–5**: Primary families (`gaussian_noise`, `jpeg_compression`, `gaussian_blur`) plus extended scanner/acquisition corruptions (`speckle_noise`, `poisson_noise`, `contrast_brightness`, `color_stain_shift`) at `224×224` float `[0, 1]`.
+3. **Explainers with random control**: Grad-CAM, Grad-CAM++, SHAP, Integrated Gradients, and a random-map control.
+4. **Metrics & degradation-onset rule**:
+   - *Consistency*: Primary (`SSIM`, `Spearman`), secondary (`top-k IoU` read against random control), diagnostic (`cosine`).
+   - *Degradation onsets*: $R_P(s) = \text{AUROC}(s)/\text{AUROC}(0)$, $R_E(s) = M(s)$, and onsets $s_E = \min\{s : R_E(s) < \tau\}$, $s_P = \min\{s : R_P(s) < \tau\}$ for $\tau \in \{0.9, 0.8\}$ (`outputs/metrics/03_degradation_onsets.csv`).
+   - *Faithfulness, sanity & correctness*: Deletion/Insertion AUC with faithfulness gap $\Delta_g = \text{InsAUC} - \text{DelAUC}$, scale-invariant explanation infidelity, model-randomization sanity check with explicit flagging (`rand_check_flagged`), and pointing-game / mask-overlap helpers (`compute_localization_correctness`) for clinical datasets with lesion segmentation masks.
+5. **Bootstrap confidence intervals**: 95% percentile bootstrap CIs (`100` resamples in `--fast`, `500` in full protocol) across consistency and faithfulness runs.
+6. **Ablations & interactive serving**: Target layer, top-$k$, architecture, explainer, and robust training (`05_ablations.py`), plus FastAPI + React inspection UI.
+
+### Verification Run vs. Full Clinical Protocol (`configs/robustness.yaml`)
+| Parameter | `--fast` Verification | Full Clinical Protocol |
+| :--- | :--- | :--- |
+| Datasets | MedMNIST v2 (`64×64 → 224×224`) | HAM10000, NIH ChestX-ray14, APTOS 2019 + external shift |
+| Training | 2 epochs, 1 seed (`42`), CPU | Up to 20 epochs (early stopping patience 5), multi-seed (`[42, 123, 456]`), GPU |
+| SHAP background / samples | `2 / 4` | `8 / 16` |
+| Integrated Gradients steps | `4` | `24` |
+| Faithfulness / Infidelity steps | `4` / `4` | `10` / `16` |
+| Bootstrap resamples | `100` | `500` (95% CI) |
+| Evaluation sample cap | `2` (XAI) / `24` (perf) | Full test set (`null`) |
+
+### Non-Functional Requirements
+- Configuration-driven reproducibility (`configs/*.yaml`), CPU-only `--fast` verification mode, automated `pytest` + `ruff` lint/format checks, Docker Compose deployment, and explicit non-clinical research-only labeling.
 
 ### Generated Figures (`outputs/figures/`)
 - `outputs/figures/02_performance_vs_severity.png` — Model AUROC and flip rate across severities 1–5

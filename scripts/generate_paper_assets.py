@@ -89,29 +89,76 @@ def _write_table_faithfulness(metrics_dir: Path, tables_dir: Path) -> None:
         return
 
     df = pd.read_csv(csv_path)
-    grouped = (
-        df.groupby("explainer")[
-            ["deletion_auc", "insertion_auc", "rand_check_ssim", "rand_check_spearman"]
-        ]
-        .mean()
-        .reset_index()
-    )
+    cols = ["deletion_auc", "insertion_auc"]
+    if "insertion_minus_deletion" in df.columns:
+        cols.append("insertion_minus_deletion")
+    cols.extend(["rand_check_ssim", "rand_check_spearman"])
+    grouped = df.groupby("explainer")[cols].mean().reset_index()
     lines = [
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Faithfulness AUC and Model-Randomization Sanity Check (Generated from \texttt{04\_faithfulness\_tests.csv}).}",
+        r"\caption{Faithfulness AUC, Faithfulness Gap ($\Delta_g = \text{InsAUC} - \text{DelAUC}$), and Model-Randomization Sanity Check (Generated from \texttt{04\_faithfulness\_tests.csv}).}",
         r"\label{tab:faithfulness}",
-        r"\begin{tabular}{lcccc}",
+        r"\begin{tabular}{lccccc}",
         r"\toprule",
-        r"Explainer & Del. AUC $\downarrow$ & Ins. AUC $\uparrow$ & Rand. SSIM & Rand. Spearman \\",
+        r"Explainer & Del. AUC $\downarrow$ & Ins. AUC $\uparrow$ & $\Delta_g$ $\uparrow$ & Rand. SSIM & Rand. Spearman \\",
         r"\midrule",
     ]
     for _, row in grouped.iterrows():
+        gap = (
+            float(row["insertion_minus_deletion"])
+            if "insertion_minus_deletion" in row
+            else float(row["insertion_auc"]) - float(row["deletion_auc"])
+        )
         lines.append(
             f"{_latex_escape(row['explainer'])} & "
             f"{float(row['deletion_auc']):.3f} & {float(row['insertion_auc']):.3f} & "
+            f"{gap:.3f} & "
             f"{float(row['rand_check_ssim']):.3f} & {float(row['rand_check_spearman']):.3f} \\\\"
         )
+    lines.extend([r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
+    out_path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def _write_table_degradation_onsets(metrics_dir: Path, tables_dir: Path) -> None:
+    csv_path = metrics_dir / "03_degradation_onsets.csv"
+    out_path = tables_dir / "table_degradation_onsets.tex"
+    if not csv_path.exists():
+        out_path.write_text("% Degradation onset metrics not yet generated.\n", encoding="utf-8")
+        return
+
+    df = pd.read_csv(csv_path)
+    if df.empty:
+        out_path.write_text("% Degradation onset table is empty.\n", encoding="utf-8")
+        return
+
+    def _fmt_onset(val: object) -> str:
+        if pd.isna(val):
+            return "---"
+        return str(int(float(val)))
+
+    perts = list(dict.fromkeys(df["perturbation"].astype(str)))
+    lines = [
+        r"\begin{table}[t]",
+        r"\centering",
+        r"\caption{Degradation Onsets $s_E$ (Explanation SSIM) and $s_P$ (Prediction Retention); a dash indicates tolerance was not crossed by severity 5.}",
+        r"\label{tab:degradation_onsets}",
+        r"\begin{tabular}{lcccc}",
+        r"\toprule",
+        r" & \multicolumn{2}{c}{$\tau = 0.9$} & \multicolumn{2}{c}{$\tau = 0.8$} \\",
+        r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}",
+        r"Family & $s_E$ & $s_P$ & $s_E$ & $s_P$ \\",
+        r"\midrule",
+    ]
+    for pert in perts:
+        sub = df[df["perturbation"] == pert]
+        row_09 = sub[sub["tolerance"].round(2) == 0.9]
+        row_08 = sub[sub["tolerance"].round(2) == 0.8]
+        se_09 = _fmt_onset(row_09["s_E"].iloc[0]) if not row_09.empty else "---"
+        sp_09 = _fmt_onset(row_09["s_P"].iloc[0]) if not row_09.empty else "---"
+        se_08 = _fmt_onset(row_08["s_E"].iloc[0]) if not row_08.empty else "---"
+        sp_08 = _fmt_onset(row_08["s_P"].iloc[0]) if not row_08.empty else "---"
+        lines.append(f"{_latex_escape(pert)} & {se_09} & {sp_09} & {se_08} & {sp_08} \\\\")
     lines.extend([r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
     out_path.write_text("\n".join(lines), encoding="utf-8")
 
@@ -160,6 +207,7 @@ def main() -> int:
     _write_table_baselines(metrics_dir, paper_tables_dir)
     _write_table_consistency(metrics_dir, paper_tables_dir)
     _write_table_faithfulness(metrics_dir, paper_tables_dir)
+    _write_table_degradation_onsets(metrics_dir, paper_tables_dir)
     _write_table_ablations(metrics_dir, paper_tables_dir)
 
     copied = 0

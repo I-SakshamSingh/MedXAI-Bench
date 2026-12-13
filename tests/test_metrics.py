@@ -11,12 +11,17 @@ from src.metrics.consistency import (
     bootstrap_ci,
     compute_consistency_metrics,
     compute_cosine_similarity,
+    compute_degradation_onset,
     compute_spearman,
     compute_ssim,
     compute_topk_iou,
+    evaluate_explanation_vs_prediction_degradation,
 )
 from src.metrics.faithfulness import (
     compute_deletion_insertion_auc,
+    compute_explanation_infidelity,
+    compute_localization_correctness,
+    is_randomization_flagged,
     model_randomization_sanity_check,
 )
 from src.metrics.performance import (
@@ -117,3 +122,37 @@ def test_faithfulness_deletion_insertion_and_randomization() -> None:
         res_model, res_cfg, "gradcam", x_img, fast=True, seed=42
     )
     assert set(rand_scores.keys()) == {"ssim", "spearman", "topk_iou", "cosine"}
+    assert is_randomization_flagged({"ssim": 0.6, "spearman": 0.1}, ssim_threshold=0.25) is True
+    assert is_randomization_flagged({"ssim": 0.05, "spearman": 0.02}, ssim_threshold=0.25) is False
+
+    infid = compute_explanation_infidelity(
+        model, x, sal, target_class=1, noise_std=0.05, n_samples=8, seed=42
+    )
+    assert np.isfinite(infid) and infid >= 0.0
+
+
+def test_degradation_onset_and_localization_correctness() -> None:
+    exp_ret = {1: 0.72, 2: 0.65, 3: 0.58, 4: 0.54, 5: 0.52}
+    pred_ret = {1: 1.01, 2: 0.95, 3: 0.92, 4: 0.85, 5: 0.78}
+    assert compute_degradation_onset(exp_ret, tolerance=0.9) == 1
+    assert compute_degradation_onset(pred_ret, tolerance=0.9) == 4
+    assert compute_degradation_onset(pred_ret, tolerance=0.7) is None
+
+    summary = evaluate_explanation_vs_prediction_degradation(
+        exp_ret, pred_ret, tolerances=(0.9, 0.8)
+    )
+    assert summary[0]["s_E"] == 1
+    assert summary[0]["s_P"] == 4
+    assert summary[0]["degrades_before_prediction"] is True
+    assert summary[1]["s_E"] == 1
+    assert summary[1]["s_P"] == 5
+    assert summary[1]["degrades_before_prediction"] is True
+
+    sal = np.zeros((10, 10), dtype=np.float32)
+    sal[:2, :5] = 1.0  # 10 top pixels (top 10%)
+    mask = np.zeros((10, 10), dtype=np.uint8)
+    mask[:2, :5] = 1
+    loc = compute_localization_correctness(sal, mask, top_k=0.10)
+    assert loc["pointing_game_hit"] == pytest.approx(1.0)
+    assert loc["mask_iou"] == pytest.approx(1.0)
+    assert loc["mask_dice"] == pytest.approx(1.0)

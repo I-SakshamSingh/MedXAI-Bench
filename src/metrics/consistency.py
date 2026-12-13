@@ -127,3 +127,47 @@ def bootstrap_ci(
         "ci_low": float(np.quantile(boot_means, alpha)),
         "ci_high": float(np.quantile(boot_means, 1.0 - alpha)),
     }
+
+
+def compute_degradation_onset(
+    retention_by_severity: dict[int, float],
+    tolerance: float = 0.9,
+) -> int | None:
+    """Return earliest severity ``s >= 1`` where retention falls below ``tolerance``.
+
+    Implements Section IV-E of the MedXAI-Bench protocol:
+    ``s_onset = min{s : R(s) < tau}``, or ``None`` if retention stays >= ``tau``.
+    """
+    for sev in sorted(retention_by_severity):
+        if int(sev) <= 0:
+            continue
+        val = float(retention_by_severity[sev])
+        if np.isfinite(val) and val < tolerance:
+            return int(sev)
+    return None
+
+
+def evaluate_explanation_vs_prediction_degradation(
+    explanation_retention: dict[int, float],
+    prediction_retention: dict[int, float],
+    tolerances: tuple[float, ...] = (0.9, 0.8),
+) -> list[dict[str, float | int | bool | None]]:
+    """Compare explanation onset ``s_E`` against prediction onset ``s_P`` per tolerance.
+
+    Explanation degrades before prediction when ``s_E`` is crossed and either
+    ``s_P`` is not crossed by the highest severity or ``s_E < s_P``.
+    """
+    results: list[dict[str, float | int | bool | None]] = []
+    for tau in tolerances:
+        s_e = compute_degradation_onset(explanation_retention, tolerance=float(tau))
+        s_p = compute_degradation_onset(prediction_retention, tolerance=float(tau))
+        degrades_first = s_e is not None and (s_p is None or s_e < s_p)
+        results.append(
+            {
+                "tolerance": float(tau),
+                "s_E": s_e,
+                "s_P": s_p,
+                "degrades_before_prediction": degrades_first,
+            }
+        )
+    return results

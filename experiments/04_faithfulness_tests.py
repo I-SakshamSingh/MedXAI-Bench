@@ -15,8 +15,11 @@ import torch
 
 from src.data.registry import build_dataset
 from src.explainers.baselines import create_explainer
+from src.metrics.consistency import bootstrap_ci
 from src.metrics.faithfulness import (
     compute_deletion_insertion_auc,
+    compute_explanation_infidelity,
+    is_randomization_flagged,
     model_randomization_sanity_check,
 )
 from src.models.factory import load_checkpoint
@@ -62,14 +65,35 @@ def main() -> int:
         if args.fast
         else robust_cfg["metrics"]["faithfulness_steps"]
     )
-    max_samples = args.max_samples if args.max_samples is not None else (2 if args.fast else 25)
+    n_boot = int(
+        robust_cfg["metrics"]["fast_bootstrap_resamples"]
+        if args.fast
+        else robust_cfg["metrics"]["bootstrap_resamples"]
+    )
+    eval_cfg = robust_cfg.get("evaluation", {})
+    cfg_max = (
+        eval_cfg.get("fast_faithfulness_max_samples", 2)
+        if args.fast
+        else eval_cfg.get("faithfulness_max_samples", None)
+    )
+    max_samples = args.max_samples if args.max_samples is not None else cfg_max
+
+    sanity_cfg = robust_cfg.get("sanity_and_correctness", {})
+    ssim_thresh = float(sanity_cfg.get("randomization_ssim_threshold", 0.25))
+    spearman_thresh = float(sanity_cfg.get("randomization_spearman_threshold", 0.25))
+    infid_std = float(sanity_cfg.get("infidelity_perturb_std", 0.05))
+    infid_samples = int(
+        sanity_cfg.get("fast_infidelity_samples", 4)
+        if args.fast
+        else sanity_cfg.get("infidelity_samples", 16)
+    )
 
     rows: list[dict] = []
 
     for ds_name in datasets:
         bundle = build_dataset(ds_name)
         test_ds = bundle.test
-        n_eval = min(len(test_ds), max_samples)
+        n_eval = len(test_ds) if max_samples is None else min(len(test_ds), int(max_samples))
         bg_count = int(
             robust_cfg["shap"]["fast_background_samples"]
             if args.fast
@@ -96,7 +120,14 @@ def main() -> int:
                     fast=args.fast,
                     seed=seed,
                 )
-                del_aucs, ins_aucs, rand_ssims, rand_spearmans = [], [], [], []
+                del_aucs, ins_aucs, gap_aucs, infidelities, rand_ssims, rand_spearmans = (
+                    [],
+                    [],
+                    [],
+                    [],
+                    [],
+                    [],
+                )
                 for idx in range(n_eval):
                     x, _ = test_ds[idx]
                     with torch.no_grad():
@@ -111,6 +142,18 @@ def main() -> int:
                     )
                     del_aucs.append(di["deletion_auc"])
                     ins_aucs.append(di["insertion_auc"])
+                    gap_aucs.append(di["insertion_minus_deletion"])
+                    infidelities.append(
+                        compute_explanation_infidelity(
+                            model=model,
+                            input_tensor=x,
+                            saliency_map=sal,
+                            target_class=cls_idx,
+                            noise_std=infid_std,
+                            n_samples=infid_samples,
+                            seed=seed + idx,
+                        )
+                    )
 
                     # Run randomization sanity check on first 2 samples for speed
                     if idx < 2:
@@ -128,19 +171,41 @@ def main() -> int:
                         rand_ssims.append(rand_m["ssim"])
                         rand_spearmans.append(rand_m["spearman"])
 
+                del_ci = bootstrap_ci(del_aucs, n_resamples=n_boot, seed=seed)
+                ins_ci = bootstrap_ci(ins_aucs, n_resamples=n_boot, seed=seed)
+                gap_ci = bootstrap_ci(gap_aucs, n_resamples=n_boot, seed=seed)
+                inf_ci = bootstrap_ci(infidelities, n_resamples=n_boot, seed=seed)
+                mean_rand_ssim = float(sum(rand_ssims) / len(rand_ssims)) if rand_ssims else 0.0
+                mean_rand_spearman = (
+                    float(sum(rand_spearmans) / len(rand_spearmans)) if rand_spearmans else 0.0
+                )
+                rand_flagged = is_randomization_flagged(
+                    {"ssim": mean_rand_ssim, "spearman": mean_rand_spearman},
+                    ssim_threshold=ssim_thresh,
+                    spearman_threshold=spearman_thresh,
+                )
+
                 rows.append(
                     {
                         "dataset": ds_name,
                         "model": model_name,
                         "explainer": exp_name,
                         "n_samples": n_eval,
-                        "deletion_auc": float(sum(del_aucs) / len(del_aucs)),
-                        "insertion_auc": float(sum(ins_aucs) / len(ins_aucs)),
-                        "insertion_minus_deletion": float(
-                            (sum(ins_aucs) - sum(del_aucs)) / len(ins_aucs)
-                        ),
-                        "rand_check_ssim": float(sum(rand_ssims) / len(rand_ssims)),
-                        "rand_check_spearman": float(sum(rand_spearmans) / len(rand_spearmans)),
+                        "deletion_auc": del_ci["mean"],
+                        "deletion_auc_ci_low": del_ci["ci_low"],
+                        "deletion_auc_ci_high": del_ci["ci_high"],
+                        "insertion_auc": ins_ci["mean"],
+                        "insertion_auc_ci_low": ins_ci["ci_low"],
+                        "insertion_auc_ci_high": ins_ci["ci_high"],
+                        "insertion_minus_deletion": gap_ci["mean"],
+                        "insertion_minus_deletion_ci_low": gap_ci["ci_low"],
+                        "insertion_minus_deletion_ci_high": gap_ci["ci_high"],
+                        "infidelity": inf_ci["mean"],
+                        "infidelity_ci_low": inf_ci["ci_low"],
+                        "infidelity_ci_high": inf_ci["ci_high"],
+                        "rand_check_ssim": mean_rand_ssim,
+                        "rand_check_spearman": mean_rand_spearman,
+                        "rand_check_flagged": rand_flagged,
                         "is_verification_only": args.fast or ("mnist" in ds_name.lower()),
                     }
                 )

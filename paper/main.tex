@@ -4,11 +4,11 @@
 \usepackage{graphicx}
 \usepackage{hyperref}
 
-\title{Do Medical Image Explanations Degrade Before Predictions?\\Benchmarking Saliency Consistency Under Corruptions and Shift}
+\title{MedXAI-Bench: Benchmarking the Robustness of Post-Hoc Explanations for Medical Image Classification under Image Corruption}
 
 \author{
-\IEEEauthorblockN{TODO: Author Names}
-\IEEEauthorblockA{TODO: Affiliation \\ Email: TODO}
+\IEEEauthorblockN{Saksham Kumar Singh}
+\IEEEauthorblockA{Dept. of Computer Sci. and Eng. \\ Dayananda Sagar Academy of Technology and Management \\ Bengaluru, Karnataka, India \\ saksham4win@gmail.com}
 }
 
 \begin{document}
@@ -42,12 +42,12 @@ We evaluate three backbones via a YAML-configured \texttt{timm} factory: \textbf
 \section{Perturbation Protocol}
 We implement seven deterministic corruptions across severity levels $s \in \{1, 2, 3, 4, 5\}$ defined in \texttt{configs/robustness.yaml}: Gaussian noise, speckle noise, Poisson shot noise, JPEG compression, isotropic Gaussian blur, contrast/brightness reduction, and HSV/channel-gain color/stain shift. All perturbations operate deterministically given a fixed seed and are excluded from standard training (reserved strictly for the robust-training ablation).
 
-\section{Explanation Metrics}
-For each clean image $x$ and perturbed counterpart $\tilde{x}$, we compute normalized saliency maps $E(x), E(\tilde{x}) \in [0, 1]^{H \times W}$ for the clean predicted class and evaluate:
+\section{Explanation Metrics and Protocol}
+For each clean image $x$ and perturbed counterpart $\tilde{x} = T_{p,s}(x)$, we compute normalized saliency maps $E_0(x), E_s(x) \in [0, 1]^{H \times W}$ for the clean predicted class and evaluate:
 \begin{itemize}
-  \item \textbf{Explanation Consistency}: Structural Similarity Index (SSIM), Spearman rank correlation ($\rho$), top-$k$ pixel Intersection-over-Union (IoU, default $k=0.10$), and cosine similarity, aggregated with bootstrap 95\% confidence intervals.
-  \item \textbf{Prediction Stability}: prediction flip rate and confidence change, alongside AUROC, balanced accuracy, F1, and Expected Calibration Error (ECE).
-  \item \textbf{Faithfulness}: Deletion AUC (lower is better), Insertion AUC (higher is better), and a model-randomization sanity check~\cite{adebayo2018sanity}.
+  \item \textbf{Explanation Consistency}: Structural Similarity Index (SSIM) and Spearman rank correlation ($\rho$) as primary consistency metrics, top-$k$ pixel Intersection-over-Union (IoU, default $k=0.10$) as a secondary metric read against the random-map control, and cosine similarity as a diagnostic, all aggregated with 95\% bootstrap confidence intervals (100 resamples in fast mode; 500 in the full protocol).
+  \item \textbf{Prediction Stability and Degradation Onsets}: prediction retention $R_P(s) = \text{AUROC}(s)/\text{AUROC}(0)$ (alongside flip rate, confidence change, balanced accuracy, F1, and ECE) and explanation retention $R_E(s) = M(s)$. For tolerance $\tau \in \{0.9, 0.8\}$, degradation onsets are $s_E = \min\{s : R_E(s) < \tau\}$ and $s_P = \min\{s : R_P(s) < \tau\}$; explanations degrade before predictions when $s_E < s_P$.
+  \item \textbf{Faithfulness, Sanity, and Correctness}: Deletion AUC (lower is better), Insertion AUC (higher is better), faithfulness gap $\Delta_g = \text{InsAUC} - \text{DelAUC}$, scale-invariant explanation infidelity, and the model-randomization sanity check~\cite{adebayo2018sanity} with explicit flagging. The full clinical protocol additionally specifies pointing-game and mask-overlap checks against expert lesion masks where available.
 \end{itemize}
 
 \section{Results}
@@ -56,6 +56,7 @@ All tables and figures below are generated directly from files in \texttt{output
 \input{tables/table_baselines.tex}
 \input{tables/table_consistency.tex}
 \input{tables/table_faithfulness.tex}
+\input{tables/table_degradation_onsets.tex}
 \input{tables/table_ablations.tex}
 
 \begin{figure}[t]

@@ -16,7 +16,11 @@ import torch
 
 from src.data.registry import build_dataset
 from src.explainers.baselines import create_explainer
-from src.metrics.consistency import bootstrap_ci, compute_consistency_metrics
+from src.metrics.consistency import (
+    bootstrap_ci,
+    compute_consistency_metrics,
+    evaluate_explanation_vs_prediction_degradation,
+)
 from src.models.factory import load_checkpoint
 from src.perturbations.shift import apply_perturbation_to_tensor, list_perturbations
 from src.utils.logging import get_logger, load_yaml, resolve_path
@@ -72,7 +76,13 @@ def main() -> int:
         if args.fast
         else robust_cfg["metrics"]["bootstrap_resamples"]
     )
-    max_samples = args.max_samples if args.max_samples is not None else (2 if args.fast else 32)
+    eval_cfg = robust_cfg.get("evaluation", {})
+    cfg_max = (
+        eval_cfg.get("fast_explanation_max_samples", 2)
+        if args.fast
+        else eval_cfg.get("explanation_max_samples", None)
+    )
+    max_samples = args.max_samples if args.max_samples is not None else cfg_max
 
     raw_csv = Path(metrics_dir) / "03_explanation_consistency_per_sample.csv"
     if args.from_csv and raw_csv.exists():
@@ -84,7 +94,7 @@ def main() -> int:
         for ds_name in datasets:
             bundle = build_dataset(ds_name)
             test_ds = bundle.test
-            n_eval = min(len(test_ds), max_samples)
+            n_eval = len(test_ds) if max_samples is None else min(len(test_ds), int(max_samples))
             clean_tensors = [test_ds[i][0] for i in range(n_eval)]
             bg_count = int(
                 robust_cfg["shap"]["fast_background_samples"]
@@ -249,8 +259,74 @@ def main() -> int:
         plt.close(fig)
 
         # Plot 2: Does explanation degrade before prediction?
-        fig2, ax = plt.subplots(figsize=(7.2, 4.5))
+        deg_cfg = robust_cfg.get("degradation_protocol", {})
+        tolerances = tuple(float(t) for t in deg_cfg.get("tolerances", [0.9, 0.8]))
+        default_tau = float(deg_cfg.get("default_tolerance", 0.9))
+
         non_random = raw_df[raw_df["explainer"] != "random"]
+
+        # Compute AUROC retention ratio R_P(s) = AUROC(s) / AUROC(0) if Exp 02 metrics exist
+        eval02_path = Path(metrics_dir) / "02_eval_under_perturbation.csv"
+        auroc_ratio_by_pert_sev: dict[tuple[str, int], float] = {}
+        if eval02_path.exists():
+            df02 = pd.read_csv(eval02_path)
+            clean_auroc = (
+                df02[df02["severity"] == 0].set_index(["dataset", "model"])["auroc"].to_dict()
+            )
+            pert02 = df02[
+                (df02["severity"] > 0) & (df02["perturbation"] != "external_shift")
+            ].copy()
+            pert02["clean_auroc"] = [
+                clean_auroc.get((d, m), float("nan"))
+                for d, m in zip(pert02["dataset"], pert02["model"], strict=True)
+            ]
+            valid02 = pert02[pert02["clean_auroc"] > 0].copy()
+            valid02["auroc_ratio"] = valid02["auroc"] / valid02["clean_auroc"]
+            for (p_name, sev), grp02 in valid02.groupby(["perturbation", "severity"]):
+                auroc_ratio_by_pert_sev[(str(p_name), int(sev))] = float(
+                    grp02["auroc_ratio"].mean()
+                )
+
+        onset_rows: list[dict] = []
+        for pert_name, p_grp in non_random.groupby("perturbation"):
+            exp_ret = {
+                int(sev): float(s_grp["ssim"].mean()) for sev, s_grp in p_grp.groupby("severity")
+            }
+            if any(k[0] == str(pert_name) for k in auroc_ratio_by_pert_sev):
+                pred_ret = {
+                    int(sev): auroc_ratio_by_pert_sev[(str(pert_name), int(sev))]
+                    for sev in sorted(exp_ret)
+                    if (str(pert_name), int(sev)) in auroc_ratio_by_pert_sev
+                }
+                ret_source = "auroc_ratio"
+            else:
+                pred_ret = {
+                    int(sev): float(1.0 - s_grp["pred_flipped"].mean())
+                    for sev, s_grp in p_grp.groupby("severity")
+                }
+                ret_source = "1_minus_flip_rate"
+
+            for item in evaluate_explanation_vs_prediction_degradation(
+                exp_ret, pred_ret, tolerances=tolerances
+            ):
+                onset_rows.append(
+                    {
+                        "perturbation": str(pert_name),
+                        "tolerance": item["tolerance"],
+                        "s_E": item["s_E"],
+                        "s_P": item["s_P"],
+                        "degrades_before_prediction": item["degrades_before_prediction"],
+                        "prediction_retention_source": ret_source,
+                    }
+                )
+
+        onset_df = pd.DataFrame(onset_rows)
+        onset_df.to_csv(Path(metrics_dir) / "03_degradation_onsets.csv", index=False)
+        (Path(metrics_dir) / "03_degradation_onsets.json").write_text(
+            json.dumps(onset_rows, indent=2), encoding="utf-8"
+        )
+
+        fig2, ax = plt.subplots(figsize=(7.2, 4.5))
         by_sev = non_random.groupby("severity")[["ssim", "spearman", "pred_flipped"]].mean()
         ax.plot(by_sev.index, by_sev["ssim"], marker="o", label="Explanation SSIM")
         ax.plot(by_sev.index, by_sev["spearman"], marker="^", label="Explanation Spearman")
@@ -260,6 +336,13 @@ def main() -> int:
             marker="s",
             linestyle="--",
             label="Prediction Retention (1 - Flip Rate)",
+        )
+        ax.axhline(
+            default_tau,
+            color="gray",
+            linestyle=":",
+            linewidth=1.2,
+            label=f"Tolerance tau = {default_tau}",
         )
         ax.set_title("Explanation Consistency vs. Prediction Stability Across Severity")
         ax.set_xlabel("Perturbation Severity")

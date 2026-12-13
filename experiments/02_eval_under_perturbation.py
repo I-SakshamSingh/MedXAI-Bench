@@ -73,14 +73,20 @@ def main() -> int:
     )
     perturbations = args.perturbations or list_perturbations()
     severities = [int(s) for s in robust_cfg.get("severities", [1, 2, 3, 4, 5])]
-    max_samples = args.max_samples if args.max_samples is not None else (24 if args.fast else 256)
+    eval_cfg = robust_cfg.get("evaluation", {})
+    cfg_max = (
+        eval_cfg.get("fast_eval_max_samples", 24)
+        if args.fast
+        else eval_cfg.get("eval_max_samples", None)
+    )
+    max_samples = args.max_samples if args.max_samples is not None else cfg_max
 
     records: list[dict] = []
 
     for ds_name in datasets:
         bundle = build_dataset(ds_name)
         test_ds = bundle.test
-        n_eval = min(len(test_ds), max_samples)
+        n_eval = len(test_ds) if max_samples is None else min(len(test_ds), int(max_samples))
         clean_tensors = [test_ds[i][0] for i in range(n_eval)]
         labels = np.array([test_ds[i][1] for i in range(n_eval)], dtype=np.int64)
 
@@ -150,7 +156,7 @@ def main() -> int:
             )
 
             if ext_ds is not None:
-                n_ext = min(len(ext_ds), max_samples)
+                n_ext = len(ext_ds) if max_samples is None else min(len(ext_ds), int(max_samples))
                 ext_tensors = [ext_ds[i][0] for i in range(n_ext)]
                 ext_labels = np.array([ext_ds[i][1] for i in range(n_ext)], dtype=np.int64)
                 ext_logits = _predict_tensors(model, ext_tensors, args.batch_size, device)

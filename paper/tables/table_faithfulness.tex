@@ -1,16 +1,16 @@
 \begin{table}[t]
 \centering
-\caption{Faithfulness AUC and Model-Randomization Sanity Check (Generated from \texttt{04\_faithfulness\_tests.csv}).}
+\caption{Faithfulness AUC, Faithfulness Gap ($\Delta_g = \text{InsAUC} - \text{DelAUC}$), and Model-Randomization Sanity Check (Generated from \texttt{04\_faithfulness\_tests.csv}).}
 \label{tab:faithfulness}
-\begin{tabular}{lcccc}
+\begin{tabular}{lccccc}
 \toprule
-Explainer & Del. AUC $\downarrow$ & Ins. AUC $\uparrow$ & Rand. SSIM & Rand. Spearman \\
+Explainer & Del. AUC $\downarrow$ & Ins. AUC $\uparrow$ & $\Delta_g$ $\uparrow$ & Rand. SSIM & Rand. Spearman \\
 \midrule
-gradcam & 0.605 & 0.648 & 0.199 & -0.085 \\
-gradcam\_pp & 0.629 & 0.644 & 0.281 & -0.264 \\
-integrated\_gradients & 0.548 & 0.555 & 0.119 & 0.260 \\
-random & 0.547 & 0.550 & 1.000 & 1.000 \\
-shap & 0.552 & 0.565 & 0.286 & 0.590 \\
+gradcam & 0.605 & 0.648 & 0.042 & 0.199 & -0.085 \\
+gradcam\_pp & 0.629 & 0.644 & 0.016 & 0.281 & -0.264 \\
+integrated\_gradients & 0.548 & 0.555 & 0.008 & 0.119 & 0.260 \\
+random & 0.547 & 0.550 & 0.003 & 1.000 & 1.000 \\
+shap & 0.552 & 0.565 & 0.012 & 0.286 & 0.590 \\
 \bottomrule
 \end{tabular}
 \end{table}

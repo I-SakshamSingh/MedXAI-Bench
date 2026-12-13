@@ -1,0 +1,114 @@
+[
+  {
+    "perturbation": "color_stain_shift",
+    "tolerance": 0.9,
+    "s_E": 1,
+    "s_P": 2,
+    "degrades_before_prediction": true,
+    "prediction_retention_source": "auroc_ratio"
+  },
+  {
+    "perturbation": "color_stain_shift",
+    "tolerance": 0.8,
+    "s_E": 1,
+    "s_P": 4,
+    "degrades_before_prediction": true,
+    "prediction_retention_source": "auroc_ratio"
+  },
+  {
+    "perturbation": "contrast_brightness",
+    "tolerance": 0.9,
+    "s_E": 1,
+    "s_P": null,
+    "degrades_before_prediction": true,
+    "prediction_retention_source": "auroc_ratio"
+  },
+  {
+    "perturbation": "contrast_brightness",
+    "tolerance": 0.8,
+    "s_E": 1,
+    "s_P": null,
+    "degrades_before_prediction": true,
+    "prediction_retention_source": "auroc_ratio"
+  },
+  {
+    "perturbation": "gaussian_blur",
+    "tolerance": 0.9,
+    "s_E": 1,
+    "s_P": null,
+    "degrades_before_prediction": true,
+    "prediction_retention_source": "auroc_ratio"
+  },
+  {
+    "perturbation": "gaussian_blur",
+    "tolerance": 0.8,
+    "s_E": 2,
+    "s_P": null,
+    "degrades_before_prediction": true,
+    "prediction_retention_source": "auroc_ratio"
+  },
+  {
+    "perturbation": "gaussian_noise",
+    "tolerance": 0.9,
+    "s_E": 1,
+    "s_P": 2,
+    "degrades_before_prediction": true,
+    "prediction_retention_source": "auroc_ratio"
+  },
+  {
+    "perturbation": "gaussian_noise",
+    "tolerance": 0.8,
+    "s_E": 1,
+    "s_P": 4,
+    "degrades_before_prediction": true,
+    "prediction_retention_source": "auroc_ratio"
+  },
+  {
+    "perturbation": "jpeg_compression",
+    "tolerance": 0.9,
+    "s_E": 1,
+    "s_P": null,
+    "degrades_before_prediction": true,
+    "prediction_retention_source": "auroc_ratio"
+  },
+  {
+    "perturbation": "jpeg_compression",
+    "tolerance": 0.8,
+    "s_E": 1,
+    "s_P": null,
+    "degrades_before_prediction": true,
+    "prediction_retention_source": "auroc_ratio"
+  },
+  {
+    "perturbation": "poisson_noise",
+    "tolerance": 0.9,
+    "s_E": 1,
+    "s_P": 3,
+    "degrades_before_prediction": true,
+    "prediction_retention_source": "auroc_ratio"
+  },
+  {
+    "perturbation": "poisson_noise",
+    "tolerance": 0.8,
+    "s_E": 1,
+    "s_P": 3,
+    "degrades_before_prediction": true,
+    "prediction_retention_source": "auroc_ratio"
+  },
+  {
+    "perturbation": "speckle_noise",
+    "tolerance": 0.9,
+    "s_E": 1,
+    "s_P": 3,
+    "degrades_before_prediction": true,
+    "prediction_retention_source": "auroc_ratio"
+  },
+  {
+    "perturbation": "speckle_noise",
+    "tolerance": 0.8,
+    "s_E": 1,
+    "s_P": 3,
+    "degrades_before_prediction": true,
+    "prediction_retention_source": "auroc_ratio"
+  }
+]

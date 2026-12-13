@@ -1,0 +1,15 @@
+perturbation,tolerance,s_E,s_P,degrades_before_prediction,prediction_retention_source
+color_stain_shift,0.9,1,2.0,True,auroc_ratio
+color_stain_shift,0.8,1,4.0,True,auroc_ratio
+contrast_brightness,0.9,1,,True,auroc_ratio
+contrast_brightness,0.8,1,,True,auroc_ratio
+gaussian_blur,0.9,1,,True,auroc_ratio
+gaussian_blur,0.8,2,,True,auroc_ratio
+gaussian_noise,0.9,1,2.0,True,auroc_ratio
+gaussian_noise,0.8,1,4.0,True,auroc_ratio
+jpeg_compression,0.9,1,,True,auroc_ratio
+jpeg_compression,0.8,1,,True,auroc_ratio
+poisson_noise,0.9,1,3.0,True,auroc_ratio
+poisson_noise,0.8,1,3.0,True,auroc_ratio
+speckle_noise,0.9,1,3.0,True,auroc_ratio
+speckle_noise,0.8,1,3.0,True,auroc_ratio

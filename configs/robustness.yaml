@@ -1,5 +1,11 @@
 seed: 42
+seeds: [42, 123, 456]
 severities: [1, 2, 3, 4, 5]
+
+primary_perturbations:
+  - gaussian_noise
+  - jpeg_compression
+  - gaussian_blur
 
 perturbations:
   gaussian_noise:
@@ -43,6 +49,28 @@ shap:
 integrated_gradients:
   n_steps: 24
   fast_n_steps: 4
+
+evaluation:
+  eval_max_samples: null  # null = full test set in full clinical protocol
+  fast_eval_max_samples: 24
+  explanation_max_samples: null  # null = full test set in full clinical protocol
+  fast_explanation_max_samples: 2
+  faithfulness_max_samples: null  # null = full test set in full clinical protocol
+  fast_faithfulness_max_samples: 2
+
+degradation_protocol:
+  tolerances: [0.9, 0.8]
+  default_tolerance: 0.9
+  primary_consistency_metrics: [ssim, spearman]
+  secondary_consistency_metrics: [topk_iou]
+  diagnostic_consistency_metrics: [cosine]
+
+sanity_and_correctness:
+  randomization_ssim_threshold: 0.25
+  randomization_spearman_threshold: 0.25
+  infidelity_perturb_std: 0.05
+  infidelity_samples: 16
+  fast_infidelity_samples: 4
 
 metrics:
   top_k_fractions: [0.05, 0.10, 0.20]
